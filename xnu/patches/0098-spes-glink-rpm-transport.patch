@@ -1037,7 +1037,7 @@ index 7dd8949..2c09d18 100644
  
  extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
  /* Mach MIG declaration is not included by BSD's exported thread.h. */
-@@ -677,6 +684,1556 @@ spes_gpu_power_probe(void)
+@@ -677,6 +684,1563 @@ spes_gpu_power_probe(void)
  	printf("SPES GPU: stage=clock-inventory complete; engine not started\n");
  }
  
@@ -2338,6 +2338,10 @@ index 7dd8949..2c09d18 100644
 +	printf("SPES GPU: 25b. ZAP b02 (%lu bytes) at pa=%#llx va=%#lx\n",
 +	    sizeof(a610_zap_b02), zap_pa, (unsigned long)dma_va);
 +
++	int pil_enabled = 1;
++	(void)PE_parse_boot_argn("spesgpupil", &pil_enabled, sizeof(pil_enabled));
++	if (pil_enabled) {
++		printf("SPES GPU: 25b2. calling PIL_INIT_IMAGE (spesgpupil=1)\n");
 +	/* SCM PIL_INIT_IMAGE (cmd 0x01, arginfo = 0x82) */
 +	uint64_t pil_res = 0;
 +	uint64_t pil_init_st = spes_scm(0x42000000u | (0x02u << 8) | 0x01u, 2 | (2 << 6), 13, mdt_pa, 0, &pil_res);
@@ -2366,6 +2370,9 @@ index 7dd8949..2c09d18 100644
 +		return;
 +	}
 +
++	} else {
++		printf("SPES GPU: PIL skipped (spesgpupil=0); straight to CP secure mode\n");
++	}
 +	/* 1. CP_SET_SECURE_MODE: authenticate ZAP first, then retire separately. */
 +	rb[w++] = 0x70e60001u;
 +	rb[w++] = 0u;
